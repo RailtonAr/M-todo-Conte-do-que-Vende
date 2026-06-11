@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Briefing — Conteúdo que Vende</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&family=Instrument+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8f5ef;
+  --bg2: #f0ebe0;
+  --surface: #fff;
+  --ink: #1a1710;
+  --ink2: #4a4438;
+  --ink3: #8a7e6c;
+  --rule: #ddd5c4;
+  --orange: #c94f12;
+  --orange2: #e06828;
+  --orange-l: #fdf0e8;
+  --orange-b: rgba(201,79,18,0.2);
+  --teal: #1a7a5e;
+  --teal-l: #e8f4f0;
+  --gold: #9a6e0a;
+  --gold-l: #fdf6e3;
+  --purple: #5c3d8a;
+  --purple-l: #f2eefa;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font-family: 'Instrument Sans', sans-serif; font-size: 15px; line-height: 1.6; }
+
+/* PROGRESS */
+.progress-bar {
+  position: fixed; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--rule); z-index: 200;
+}
+.progress-fill {
+  height: 100%; background: var(--orange);
+  transition: width 0.4s ease; width: 0%;
+}
+
+/* HEADER */
+.header {
+  background: var(--ink); padding: 48px 0 40px;
+  text-align: center; position: relative; overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(-45deg, transparent, transparent 14px, rgba(255,255,255,0.02) 14px, rgba(255,255,255,0.02) 15px);
+}
+.header-tag {
+  display: inline-block;
+  background: rgba(201,79,18,0.15); border: 1px solid rgba(201,79,18,0.3);
+  color: var(--orange2); font-size: 10px; letter-spacing: 0.16em;
+  text-transform: uppercase; font-weight: 600;
+  padding: 5px 16px; border-radius: 40px; margin-bottom: 18px;
+  position: relative;
+}
+.header h1 {
+  font-family: 'Fraunces', serif; font-size: 40px; font-weight: 800;
+  color: #f8f5ef; line-height: 1.1; margin-bottom: 10px;
+  position: relative;
+}
+.header h1 em { font-style: italic; color: var(--orange2); }
+.header-sub {
+  font-size: 14px; color: rgba(248,245,239,0.45);
+  font-weight: 300; max-width: 440px; margin: 0 auto;
+  line-height: 1.7; position: relative;
+}
+
+/* STEP INDICATOR */
+.steps-wrap {
+  background: var(--surface); border-bottom: 1px solid var(--rule);
+  padding: 0; display: flex; justify-content: center;
+  position: sticky; top: 3px; z-index: 100;
+  box-shadow: 0 1px 0 var(--rule);
+}
+.steps {
+  display: flex; gap: 0; max-width: 640px; width: 100%;
+}
+.step-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; padding: 12px 8px; gap: 5px;
+  font-size: 11px; font-weight: 600; color: var(--ink3);
+  letter-spacing: 0.03em; border-bottom: 2px solid transparent;
+  transition: all 0.2s; cursor: pointer;
+}
+.step-item.active { color: var(--orange); border-bottom-color: var(--orange); }
+.step-item.done { color: var(--teal); }
+.step-dot {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 1.5px solid var(--rule); background: var(--bg2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; color: var(--ink3);
+  transition: all 0.2s;
+}
+.step-item.active .step-dot { background: var(--orange); border-color: var(--orange); color: white; }
+.step-item.done .step-dot { background: var(--teal); border-color: var(--teal); color: white; font-size: 10px; }
+.step-item.done .step-dot::after { content: '✓'; }
+
+/* MAIN */
+main { max-width: 640px; margin: 0 auto; padding: 40px 24px 120px; }
+
+/* PAGES */
+.page { display: none; }
+.page.active { display: block; }
+
+/* PAGE HEADER */
+.page-header { margin-bottom: 32px; }
+.page-ew {
+  font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--orange); font-weight: 600; margin-bottom: 8px;
+}
+.page-title {
+  font-family: 'Fraunces', serif; font-size: 28px; font-weight: 800;
+  line-height: 1.15; margin-bottom: 6px;
+}
+.page-title em { font-style: italic; color: var(--orange); }
+.page-desc { font-size: 13px; color: var(--ink3); line-height: 1.7; font-weight: 300; }
+
+/* FIELDS */
+.field { margin-bottom: 22px; }
+.field-label {
+  display: block; font-size: 13px; font-weight: 600;
+  color: var(--ink2); margin-bottom: 5px;
+}
+.field-req { color: var(--orange); margin-left: 2px; }
+.field-hint { font-size: 11px; color: var(--ink3); font-style: italic; margin-bottom: 7px; }
+.field input[type="text"],
+.field input[type="email"],
+.field textarea {
+  width: 100%; background: var(--surface);
+  border: 1.5px solid var(--rule); border-radius: 8px;
+  padding: 12px 15px; font-family: 'Instrument Sans', sans-serif;
+  font-size: 14px; color: var(--ink); outline: none;
+  transition: border-color 0.15s; resize: vertical;
+}
+.field input:focus, .field textarea:focus { border-color: var(--orange); background: #fff; }
+.field input.error, .field textarea.error { border-color: #e53e3e; }
+.field textarea { min-height: 88px; }
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* OPTIONS */
+.opt-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.opt-item {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg2); border: 1.5px solid var(--rule);
+  border-radius: 8px; padding: 9px 14px; cursor: pointer;
+  font-size: 13px; font-weight: 500; color: var(--ink2);
+  transition: all 0.15s; user-select: none;
+}
+.opt-item:hover { border-color: var(--orange2); }
+.opt-item.sel { background: var(--orange-l); border-color: var(--orange); color: var(--orange); }
+.opt-dot {
+  width: 16px; height: 16px; border-radius: 4px;
+  border: 1.5px solid var(--rule); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; transition: all 0.15s;
+}
+.opt-item.sel .opt-dot { background: var(--orange); border-color: var(--orange); color: white; }
+.opt-item.sel .opt-dot::after { content: '✓'; }
+
+/* SCALE */
+.scale-wrap { display: flex; gap: 8px; margin-top: 6px; }
+.scale-btn {
+  flex: 1; height: 42px; border-radius: 8px;
+  border: 1.5px solid var(--rule); background: var(--bg2);
+  font-size: 13px; font-weight: 600; color: var(--ink3);
+  cursor: pointer; transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center;
+}
+.scale-btn:hover { border-color: var(--orange2); color: var(--orange2); }
+.scale-btn.sel { background: var(--orange); border-color: var(--orange); color: white; }
+.scale-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink3); margin-top: 6px; }
+
+/* DIVIDER */
+.divider { border: none; border-top: 1px solid var(--rule); margin: 28px 0; }
+
+/* NAV BOTTOM */
+.nav-bottom {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(248,245,239,0.97); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--rule); padding: 14px 24px;
+  display: flex; justify-content: space-between; align-items: center;
+  z-index: 150;
+}
+.nav-info { font-size: 12px; color: var(--ink3); }
+.nav-info strong { color: var(--ink); font-size: 13px; display: block; }
+.nav-btns { display: flex; gap: 10px; }
+.btn {
+  padding: 11px 24px; border-radius: 8px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  border: none; transition: all 0.15s;
+}
+.btn-ghost { background: transparent; color: var(--ink2); border: 1.5px solid var(--rule); }
+.btn-ghost:hover { border-color: var(--ink3); }
+.btn-primary { background: var(--orange); color: white; }
+.btn-primary:hover { background: #b04410; transform: translateY(-1px); }
+
+/* SUCCESS */
+.success-screen {
+  display: none; text-align: center; padding: 60px 0;
+}
+.success-icon {
+  width: 72px; height: 72px; background: var(--teal-l);
+  border: 2px solid var(--teal); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; margin: 0 auto 24px;
+}
+.success-title {
+  font-family: 'Fraunces', serif; font-size: 28px; font-weight: 800;
+  margin-bottom: 12px;
+}
+.success-sub { font-size: 14px; color: var(--ink3); line-height: 1.7; max-width: 380px; margin: 0 auto 32px; }
+.success-card {
+  background: var(--surface); border: 1px solid var(--rule);
+  border-radius: 12px; padding: 20px 24px; text-align: left;
+  margin-bottom: 16px;
+}
+.success-card-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink3); margin-bottom: 8px; font-weight: 600; }
+.success-card-text { font-size: 14px; color: var(--ink2); line-height: 1.6; }
+
+/* ERROR MSG */
+.error-msg { font-size: 11px; color: #e53e3e; margin-top: 5px; display: none; }
+.error-msg.show { display: block; }
+
+/* LOADING */
+.loading { display: none; text-align: center; padding: 40px; }
+.loading-spinner {
+  width: 36px; height: 36px; border: 3px solid var(--rule);
+  border-top-color: var(--orange); border-radius: 50%;
+  animation: spin 0.8s linear infinite; margin: 0 auto 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 480px) {
+  .header h1 { font-size: 30px; }
+  .field-grid { grid-template-columns: 1fr; }
+  .steps .step-item span { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="header">
+  <div class="header-tag">Método Conteúdo que Vende</div>
+  <h1>Briefing<br><em>do cliente</em></h1>
+  <p class="header-sub">Preencha com atenção — essas informações são a base de toda a estratégia que vamos criar para o seu negócio.</p>
+</div>
+
+<div class="steps-wrap">
+  <div class="steps" id="stepsEl">
+    <div class="step-item active" onclick="goTo(0)"><div class="step-dot">1</div><span>Negócio</span></div>
+    <div class="step-item" onclick="goTo(1)"><div class="step-dot">2</div><span>Público</span></div>
+    <div class="step-item" onclick="goTo(2)"><div class="step-dot">3</div><span>Conteúdo</span></div>
+    <div class="step-item" onclick="goTo(3)"><div class="step-dot">4</div><span>Objetivos</span></div>
+  </div>
+</div>
+
+<main>
+
+  <!-- PAGE 1 — NEGÓCIO -->
+  <div class="page active" id="p0">
+    <div class="page-header">
+      <div class="page-ew">Etapa 1 de 4</div>
+      <div class="page-title">Sobre o seu <em>negócio</em></div>
+      <div class="page-desc">Vamos entender o que você faz, como funciona e onde você está hoje.</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Nome do negócio <span class="field-req">*</span></label>
+      <input type="text" id="nome_negocio" placeholder="Ex: Clínica Saúde Plena">
+      <div class="error-msg" id="err_nome_negocio">Campo obrigatório.</div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label class="field-label">Seu nome <span class="field-req">*</span></label>
+        <input type="text" id="nome_cliente" placeholder="Seu nome completo">
+        <div class="error-msg" id="err_nome_cliente">Campo obrigatório.</div>
+      </div>
+      <div class="field">
+        <label class="field-label">WhatsApp <span class="field-req">*</span></label>
+        <input type="text" id="whatsapp" placeholder="(00) 00000-0000">
+        <div class="error-msg" id="err_whatsapp">Campo obrigatório.</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Segmento / nicho <span class="field-req">*</span></label>
+      <input type="text" id="segmento" placeholder="Ex: Estética, Alimentação, Saúde, Moda...">
+      <div class="error-msg" id="err_segmento">Campo obrigatório.</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">O que você vende? <span class="field-req">*</span></label>
+      <div class="field-hint">Seja específico. Não é "consultoria" — é "consultoria de marketing para restaurantes locais".</div>
+      <textarea id="o_que_vende" placeholder="Descreva seu produto ou serviço principal em 2 ou 3 linhas..."></textarea>
+      <div class="error-msg" id="err_o_que_vende">Campo obrigatório.</div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label class="field-label">Ticket médio</label>
+        <input type="text" id="ticket" placeholder="Ex: R$ 350 por sessão">
+      </div>
+      <div class="field">
+        <label class="field-label">Tempo de mercado</label>
+        <input type="text" id="tempo_mercado" placeholder="Ex: 3 anos">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Redes sociais que usa atualmente</label>
+      <div class="opt-grid">
+        <div class="opt-item" onclick="toggle(this,'redes')"><div class="opt-dot"></div>Instagram</div>
+        <div class="opt-item" onclick="toggle(this,'redes')"><div class="opt-dot"></div>TikTok</div>
+        <div class="opt-item" onclick="toggle(this,'redes')"><div class="opt-dot"></div>Facebook</div>
+        <div class="opt-item" onclick="toggle(this,'redes')"><div class="opt-dot"></div>YouTube</div>
+        <div class="opt-item" onclick="toggle(this,'redes')"><div class="opt-dot"></div>WhatsApp</div>
+        <div class="opt-item" onclick="toggle(this,'redes')"><div class="opt-dot"></div>LinkedIn</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2 — PÚBLICO -->
+  <div class="page" id="p1">
+    <div class="page-header">
+      <div class="page-ew">Etapa 2 de 4</div>
+      <div class="page-title">Seu <em>público</em></div>
+      <div class="page-desc">Quem compra de você, o que eles querem e o que os impede de comprar.</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Descreva seu cliente ideal <span class="field-req">*</span></label>
+      <div class="field-hint">Idade, gênero, profissão, estilo de vida, o que ele busca.</div>
+      <textarea id="cliente_ideal" placeholder="Ex: Mulheres de 30 a 45 anos, trabalham fora, querem praticidade e valorizam saúde..."></textarea>
+      <div class="error-msg" id="err_cliente_ideal">Campo obrigatório.</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Qual é o principal problema que seu cliente quer resolver? <span class="field-req">*</span></label>
+      <textarea id="problema_cliente" placeholder="Ex: Quer emagrecer mas não tem tempo para academia..."></textarea>
+      <div class="error-msg" id="err_problema_cliente">Campo obrigatório.</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Por que seu cliente escolhe você e não o concorrente?</label>
+      <textarea id="diferencial_cliente" placeholder="Ex: Atendimento humanizado, localização, preço, resultado rápido..."></textarea>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Como seus clientes chegam até você hoje?</label>
+      <div class="opt-grid">
+        <div class="opt-item" onclick="toggle(this,'origem')"><div class="opt-dot"></div>Indicação</div>
+        <div class="opt-item" onclick="toggle(this,'origem')"><div class="opt-dot"></div>Instagram</div>
+        <div class="opt-item" onclick="toggle(this,'origem')"><div class="opt-dot"></div>Google</div>
+        <div class="opt-item" onclick="toggle(this,'origem')"><div class="opt-dot"></div>WhatsApp</div>
+        <div class="opt-item" onclick="toggle(this,'origem')"><div class="opt-dot"></div>Tráfego pago</div>
+        <div class="opt-item" onclick="toggle(this,'origem')"><div class="opt-dot"></div>Presença física</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3 — CONTEÚDO -->
+  <div class="page" id="p2">
+    <div class="page-header">
+      <div class="page-ew">Etapa 3 de 4</div>
+      <div class="page-title">Seu <em>conteúdo atual</em></div>
+      <div class="page-desc">O que existe hoje — para saber exatamente de onde partir.</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Com que frequência você posta hoje?</label>
+      <div class="opt-grid">
+        <div class="opt-item" onclick="toggleSingle(this,'freq')"><div class="opt-dot"></div>Não posto</div>
+        <div class="opt-item" onclick="toggleSingle(this,'freq')"><div class="opt-dot"></div>1–2x semana</div>
+        <div class="opt-item" onclick="toggleSingle(this,'freq')"><div class="opt-dot"></div>3–4x semana</div>
+        <div class="opt-item" onclick="toggleSingle(this,'freq')"><div class="opt-dot"></div>Todo dia</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Quem produz o conteúdo atualmente?</label>
+      <div class="opt-grid">
+        <div class="opt-item" onclick="toggleSingle(this,'produtor')"><div class="opt-dot"></div>Eu mesmo</div>
+        <div class="opt-item" onclick="toggleSingle(this,'produtor')"><div class="opt-dot"></div>Funcionário</div>
+        <div class="opt-item" onclick="toggleSingle(this,'produtor')"><div class="opt-dot"></div>Agência</div>
+        <div class="opt-item" onclick="toggleSingle(this,'produtor')"><div class="opt-dot"></div>Ninguém</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">O conteúdo atual está gerando vendas?</label>
+      <div class="scale-wrap" id="scale_vendas">
+        <div class="scale-btn" onclick="selectScale(this,'scale_vendas')">1</div>
+        <div class="scale-btn" onclick="selectScale(this,'scale_vendas')">2</div>
+        <div class="scale-btn" onclick="selectScale(this,'scale_vendas')">3</div>
+        <div class="scale-btn" onclick="selectScale(this,'scale_vendas')">4</div>
+        <div class="scale-btn" onclick="selectScale(this,'scale_vendas')">5</div>
+      </div>
+      <div class="scale-labels"><span>Nenhum resultado</span><span>Muito resultado</span></div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Tipo de conteúdo que mais produz hoje</label>
+      <div class="opt-grid">
+        <div class="opt-item" onclick="toggle(this,'tipo')"><div class="opt-dot"></div>Fotos</div>
+        <div class="opt-item" onclick="toggle(this,'tipo')"><div class="opt-dot"></div>Reels</div>
+        <div class="opt-item" onclick="toggle(this,'tipo')"><div class="opt-dot"></div>Carrossel</div>
+        <div class="opt-item" onclick="toggle(this,'tipo')"><div class="opt-dot"></div>Stories</div>
+        <div class="opt-item" onclick="toggle(this,'tipo')"><div class="opt-dot"></div>Texto</div>
+        <div class="opt-item" onclick="toggle(this,'tipo')"><div class="opt-dot"></div>Nenhum</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Você topa aparecer nos vídeos?</label>
+      <div class="opt-grid">
+        <div class="opt-item" onclick="toggleSingle(this,'aparecer')"><div class="opt-dot"></div>Sim, sem problema</div>
+        <div class="opt-item" onclick="toggleSingle(this,'aparecer')"><div class="opt-dot"></div>Com restrições</div>
+        <div class="opt-item" onclick="toggleSingle(this,'aparecer')"><div class="opt-dot"></div>Prefiro não aparecer</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Tem depoimentos ou resultados de clientes documentados?</label>
+      <div class="opt-grid">
+        <div class="opt-item" onclick="toggleSingle(this,'depoimentos')"><div class="opt-dot"></div>Sim, bastante</div>
+        <div class="opt-item" onclick="toggleSingle(this,'depoimentos')"><div class="opt-dot"></div>Poucos</div>
+        <div class="opt-item" onclick="toggleSingle(this,'depoimentos')"><div class="opt-dot"></div>Nenhum ainda</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 4 — OBJETIVOS -->
+  <div class="page" id="p3">
+    <div class="page-header">
+      <div class="page-ew">Etapa 4 de 4</div>
+      <div class="page-title">Seus <em>objetivos</em></div>
+      <div class="page-desc">Para onde você quer ir — com clareza e sem generalização.</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Principal objetivo com as redes sociais <span class="field-req">*</span></label>
+      <div class="opt-grid">
+        <div class="opt-item" onclick="toggle(this,'objetivo')"><div class="opt-dot"></div>Atrair mais clientes</div>
+        <div class="opt-item" onclick="toggle(this,'objetivo')"><div class="opt-dot"></div>Aumentar faturamento</div>
+        <div class="opt-item" onclick="toggle(this,'objetivo')"><div class="opt-dot"></div>Construir autoridade</div>
+        <div class="opt-item" onclick="toggle(this,'objetivo')"><div class="opt-dot"></div>Fidelizar clientes</div>
+        <div class="opt-item" onclick="toggle(this,'objetivo')"><div class="opt-dot"></div>Lançar produto novo</div>
+        <div class="opt-item" onclick="toggle(this,'objetivo')"><div class="opt-dot"></div>Reconhecimento local</div>
+      </div>
+      <div class="error-msg" id="err_objetivo">Selecione ao menos uma opção.</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Qual resultado concreto você espera em 90 dias? <span class="field-req">*</span></label>
+      <div class="field-hint">Ex: fechar 10 novos clientes por mês, dobrar o faturamento, lotar a agenda.</div>
+      <textarea id="resultado_esperado" placeholder="Descreva o resultado esperado de forma específica..."></textarea>
+      <div class="error-msg" id="err_resultado_esperado">Campo obrigatório.</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Já tentou algo antes que não funcionou?</label>
+      <textarea id="tentativa_anterior" placeholder="Ex: contratei social media que só postava foto de produto sem estratégia..."></textarea>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Principal objeção que impede seu cliente de fechar com você</label>
+      <textarea id="objecao_principal" placeholder="Ex: acham caro, ficam com medo do resultado, não entendem o valor..."></textarea>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Tem algum perfil que admira como referência?</label>
+      <input type="text" id="referencia" placeholder="Ex: @perfil1, @perfil2 — pode ser de qualquer nicho">
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading" id="loadingScreen">
+    <div class="loading-spinner"></div>
+    <div style="font-size:14px;color:var(--ink3)">Enviando suas respostas...</div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-screen" id="successScreen">
+    <div class="success-icon">✓</div>
+    <div class="success-title">Briefing enviado!</div>
+    <div class="success-sub">Suas respostas chegaram. Em breve entraremos em contato para agendar a próxima etapa.</div>
+    <div class="success-card">
+      <div class="success-card-label">O que acontece agora</div>
+      <div class="success-card-text">Com base no que você preencheu, vamos preparar o diagnóstico do seu perfil e a estratégia dos primeiros 30 dias. Fique de olho no seu WhatsApp.</div>
+    </div>
+  </div>
+
+</main>
+
+<!-- NAV BOTTOM -->
+<div class="nav-bottom" id="navBottom">
+  <div class="nav-info">
+    <strong id="navTitle">Sobre o negócio</strong>
+    <span id="navSub">Etapa 1 de 4</span>
+  </div>
+  <div class="nav-btns">
+    <button class="btn btn-ghost" id="btnPrev" onclick="prev()" style="display:none">← Voltar</button>
+    <button class="btn btn-primary" id="btnNext" onclick="next()">Próximo →</button>
+  </div>
+</div>
+
+<script>
+// ─── CONFIGURAÇÃO ───────────────────────────────────────────
+// Cole aqui a URL do seu Google Apps Script após criar
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyRHPmIub04k7orQ5lSSqCwXt-vm6vtXzRn9s1Ms0_vc9cbl-iJxpzYnEjmia7K8VIb/exec';
+// ────────────────────────────────────────────────────────────
+
+let cur = 0;
+const titles = ['Sobre o negócio','Seu público','Conteúdo atual','Seus objetivos'];
+const subs   = ['Etapa 1 de 4','Etapa 2 de 4','Etapa 3 de 4','Etapa 4 de 4'];
+
+function goTo(n) {
+  document.getElementById('p'+cur).classList.remove('active');
+  const steps = document.querySelectorAll('.step-item');
+  steps[cur].classList.remove('active');
+  if(n > cur) steps[cur].classList.add('done');
+  else steps[cur].classList.remove('done');
+  cur = n;
+  document.getElementById('p'+cur).classList.add('active');
+  steps[cur].classList.add('active');
+  document.getElementById('navTitle').textContent = titles[cur];
+  document.getElementById('navSub').textContent   = subs[cur];
+  document.getElementById('btnPrev').style.display = cur === 0 ? 'none' : '';
+  document.getElementById('btnNext').textContent   = cur === 3 ? 'Enviar briefing ✓' : 'Próximo →';
+  document.getElementById('progressFill').style.width = ((cur+1)/4*100)+'%';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function prev() { if(cur > 0) goTo(cur-1); }
+
+function next() {
+  if(!validate()) return;
+  if(cur < 3) { goTo(cur+1); return; }
+  enviar();
+}
+
+// Validação por página
+function validate() {
+  let ok = true;
+  const required = {
+    0: ['nome_negocio','nome_cliente','whatsapp','segmento','o_que_vende'],
+    1: ['cliente_ideal','problema_cliente'],
+    2: [],
+    3: ['resultado_esperado']
+  };
+  required[cur].forEach(id => {
+    const el = document.getElementById(id);
+    const err = document.getElementById('err_'+id);
+    if(!el.value.trim()) {
+      el.classList.add('error'); if(err) err.classList.add('show'); ok = false;
+    } else {
+      el.classList.remove('error'); if(err) err.classList.remove('show');
+    }
+  });
+  if(cur === 3) {
+    const sels = document.querySelectorAll('[onclick*="objetivo"]');
+    const hasSel = Array.from(sels).some(s => s.classList.contains('sel'));
+    const err = document.getElementById('err_objetivo');
+    if(!hasSel) { err.classList.add('show'); ok = false; }
+    else err.classList.remove('show');
+  }
+  return ok;
+}
+
+// Coleta todos os dados
+function coletarDados() {
+  const val  = id => (document.getElementById(id)||{}).value || '';
+  const opts = sel => Array.from(document.querySelectorAll(`[onclick*="'${sel}'"].sel`)).map(e=>e.textContent.trim()).join(', ');
+  const scale = id => { const s = document.querySelector(`#${id} .sel`); return s ? s.textContent : ''; };
+  const single = sel => { const s = document.querySelector(`[onclick*="'${sel}'"].sel`); return s ? s.textContent.trim() : ''; };
+
+  return {
+    'Data':               new Date().toLocaleString('pt-BR'),
+    'Nome do cliente':    val('nome_cliente'),
+    'WhatsApp':           val('whatsapp'),
+    'Nome do negócio':    val('nome_negocio'),
+    'Segmento':           val('segmento'),
+    'O que vende':        val('o_que_vende'),
+    'Ticket médio':       val('ticket'),
+    'Tempo de mercado':   val('tempo_mercado'),
+    'Redes sociais':      opts('redes'),
+    'Cliente ideal':      val('cliente_ideal'),
+    'Problema do cliente':val('problema_cliente'),
+    'Diferencial':        val('diferencial_cliente'),
+    'Como chegam':        opts('origem'),
+    'Frequência posts':   single('freq'),
+    'Quem produz':        single('produtor'),
+    'Conteúdo gera venda':scale('scale_vendas'),
+    'Tipo de conteúdo':   opts('tipo'),
+    'Aparece em vídeo':   single('aparecer'),
+    'Tem depoimentos':    single('depoimentos'),
+    'Objetivos':          opts('objetivo'),
+    'Resultado esperado': val('resultado_esperado'),
+    'Tentativa anterior': val('tentativa_anterior'),
+    'Objeção principal':  val('objecao_principal'),
+    'Referências':        val('referencia'),
+  };
+}
+
+async function enviar() {
+  if(SCRIPT_URL === 'COLE_AQUI_A_URL_DO_SEU_APPS_SCRIPT') {
+    alert('⚠️ Configure a URL do Apps Script antes de publicar.\nConsulte o guia de configuração incluso.');
+    return;
+  }
+  document.getElementById('p3').classList.remove('active');
+  document.getElementById('navBottom').style.display = 'none';
+  document.getElementById('loadingScreen').style.display = 'block';
+
+  try {
+    const dados = coletarDados();
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(dados)
+    });
+    document.getElementById('loadingScreen').style.display = 'none';
+    document.getElementById('successScreen').style.display = 'block';
+    document.getElementById('progressFill').style.width = '100%';
+  } catch(e) {
+    document.getElementById('loadingScreen').style.display = 'none';
+    document.getElementById('p3').classList.add('active');
+    document.getElementById('navBottom').style.display = 'flex';
+    alert('Erro ao enviar. Verifique sua conexão e tente novamente.');
+  }
+}
+
+function toggle(el, group) { el.classList.toggle('sel'); }
+function toggleSingle(el, group) {
+  document.querySelectorAll(`[onclick*="'${group}'"]`).forEach(e => e.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function selectScale(btn, id) {
+  document.querySelectorAll(`#${id} .scale-btn`).forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+// Remove erro ao digitar
+document.querySelectorAll('input, textarea').forEach(el => {
+  el.addEventListener('input', () => {
+    el.classList.remove('error');
+    const err = document.getElementById('err_'+el.id);
+    if(err) err.classList.remove('show');
+  });
+});
+</script>
+</body>
+</html>
